@@ -194,12 +194,11 @@ defaults to "The spec".
 ## Entry points
 
 - `astro-course-university` — default export is `courseGraph(options)`; named
-  exports for `courseMetaSchema`, `readCourseNodes`, `writeCourseApi`,
-  `resolveGraph`, `resolveEdgeTarget`, `symmetriseRelated`, `generateIndexJson`,
-  `generateNodeJson`, `keyDatesMarkdown`, `COURSE_API_SCHEMA_VERSION`, plus the
-  types `ContentNode`, `CourseMeta`, `CourseMetaInput`, `ExternalLink`,
-  `GraphEdge`, `GraphError`, `ResolvedGraph`, `CourseCollection`,
-  `CourseGraphOptions`, `CourseApiResult`, `KeyDatesOptions`
+  exports for `courseMetaSchema`, `readCourseNodes`, `resolveEdgeTarget`,
+  `keyDatesMarkdown`, `COURSE_API_SCHEMA_VERSION`, plus the types `ContentNode`,
+  `CourseMeta`, `CourseMetaInput`, `ExternalLink`, `GraphEdge`, `GraphError`,
+  `ResolvedGraph`, `CourseCollection`, `CourseCollectionSpec`,
+  `CourseCollectionsSpec`, `KeyDatesOptions`
 - `astro-course-university/schemas` — `defineCourseCollections` (Astro
   collections from the shared spec), `courseNodeSchema` (the bare graph-node Zod
   shape the spec extends), plus `definePeopleCollection`

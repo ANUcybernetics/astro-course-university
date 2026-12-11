@@ -116,14 +116,14 @@ export default function courseGraph(options: CourseGraphOptions): AstroIntegrati
       "astro:build:done": async ({ dir, logger }) => {
         const distPath = fileURLToPath(dir);
 
-        const { graph, filesWritten } = await writeCourseApi(
+        const { graph, filesWritten } = await writeCourseApi({
           srcDir,
           distPath,
           collections,
           timezone,
           course,
           canonicalUrl,
-        );
+        });
         const errorCount = graph.errors.length;
         if (errorCount > 0) {
           const lines = graph.errors.slice(0, 20).map((e) => `  ${e.type}: ${e.detail}`);

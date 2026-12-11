@@ -491,7 +491,11 @@ describe("writeCourseApi", () => {
       },
     ]);
 
-    const { graph, filesWritten } = await writeCourseApi(srcDir, distDir, DEFAULT_COLLECTIONS);
+    const { graph, filesWritten } = await writeCourseApi({
+      srcDir,
+      distPath: distDir,
+      collections: DEFAULT_COLLECTIONS,
+    });
     expect(graph.errors).toHaveLength(0);
     expect(filesWritten).toBe(4);
 
@@ -511,7 +515,7 @@ describe("writeCourseApi", () => {
       { collection: "topics", slug: "b", frontmatter: "title: B\nrelated:\n  - a" },
     ]);
 
-    await writeCourseApi(srcDir, distDir, DEFAULT_COLLECTIONS);
+    await writeCourseApi({ srcDir, distPath: distDir, collections: DEFAULT_COLLECTIONS });
     const index = JSON.parse(await readFile(join(distDir, "api", "index.json"), "utf-8"));
 
     expect(index.nodes).toHaveLength(2);
@@ -535,7 +539,7 @@ describe("writeCourseApi", () => {
       },
     ]);
 
-    await writeCourseApi(srcDir, distDir, DEFAULT_COLLECTIONS);
+    await writeCourseApi({ srcDir, distPath: distDir, collections: DEFAULT_COLLECTIONS });
     const baseJson = JSON.parse(
       await readFile(join(distDir, "api", "topics", "base.json"), "utf-8"),
     );
@@ -558,7 +562,12 @@ describe("writeCourseApi", () => {
       },
     ]);
 
-    await writeCourseApi(srcDir, distDir, DEFAULT_COLLECTIONS, "Australia/Canberra");
+    await writeCourseApi({
+      srcDir,
+      distPath: distDir,
+      collections: DEFAULT_COLLECTIONS,
+      timezone: "Australia/Canberra",
+    });
     const index = JSON.parse(await readFile(join(distDir, "api", "index.json"), "utf-8"));
     const nodeJson = JSON.parse(
       await readFile(join(distDir, "api", "assessments", "a1.json"), "utf-8"),
@@ -588,7 +597,7 @@ describe("writeCourseApi", () => {
       tags: [],
       learningOutcomes: ["explain examples"],
     };
-    await writeCourseApi(srcDir, distDir, DEFAULT_COLLECTIONS, undefined, course);
+    await writeCourseApi({ srcDir, distPath: distDir, collections: DEFAULT_COLLECTIONS, course });
     const index = JSON.parse(await readFile(join(distDir, "api", "index.json"), "utf-8"));
     const nodeJson = JSON.parse(
       await readFile(join(distDir, "api", "topics", "variables.json"), "utf-8"),
@@ -604,7 +613,11 @@ describe("writeCourseApi", () => {
     await mkdir(join(srcDir, "content"), { recursive: true });
     await mkdir(distDir, { recursive: true });
 
-    const { graph, filesWritten } = await writeCourseApi(srcDir, distDir, DEFAULT_COLLECTIONS);
+    const { graph, filesWritten } = await writeCourseApi({
+      srcDir,
+      distPath: distDir,
+      collections: DEFAULT_COLLECTIONS,
+    });
     expect(graph.nodes).toHaveLength(0);
     expect(graph.edges).toHaveLength(0);
     expect(filesWritten).toBe(1);
@@ -627,7 +640,11 @@ describe("writeCourseApi", () => {
       },
     ]);
 
-    const { graph } = await writeCourseApi(srcDir, distDir, DEFAULT_COLLECTIONS);
+    const { graph } = await writeCourseApi({
+      srcDir,
+      distPath: distDir,
+      collections: DEFAULT_COLLECTIONS,
+    });
     expect(graph.errors).toHaveLength(1);
     expect(graph.errors[0].type).toBe("dangling-ref");
   });
@@ -645,7 +662,11 @@ describe("writeCourseApi", () => {
       { collection: "admin", slug: "policy", frontmatter: "title: Policy" },
     ]);
 
-    const { graph, filesWritten } = await writeCourseApi(srcDir, distDir, DEFAULT_COLLECTIONS);
+    const { graph, filesWritten } = await writeCourseApi({
+      srcDir,
+      distPath: distDir,
+      collections: DEFAULT_COLLECTIONS,
+    });
     expect(graph.errors).toHaveLength(0);
     expect(graph.nodes).toHaveLength(1);
     expect(graph.nodes[0].id).toBe("topics/git");
@@ -663,7 +684,11 @@ describe("writeCourseApi", () => {
       { collection: "crits", slug: "01-prototype", frontmatter: "title: Prototype 1\nweek: 4" },
     ]);
 
-    const { graph } = await writeCourseApi(srcDir, distDir, [{ key: "crits" }]);
+    const { graph } = await writeCourseApi({
+      srcDir,
+      distPath: distDir,
+      collections: [{ key: "crits" }],
+    });
     expect(graph.errors).toHaveLength(0);
     expect(existsSync(join(distDir, "api", "crits", "01-prototype.json"))).toBe(true);
   });

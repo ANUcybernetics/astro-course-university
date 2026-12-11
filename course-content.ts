@@ -183,14 +183,21 @@ export interface CourseApiResult {
   filesWritten: number;
 }
 
-export async function writeCourseApi(
-  srcDir: string,
-  distPath: string,
-  collections: CourseCollection[],
-  timezone?: string,
-  course?: CourseMeta,
-  canonicalUrl?: string,
-): Promise<CourseApiResult> {
+export async function writeCourseApi({
+  srcDir,
+  distPath,
+  collections,
+  timezone,
+  course,
+  canonicalUrl,
+}: {
+  srcDir: string;
+  distPath: string;
+  collections: CourseCollection[];
+  timezone?: string;
+  course?: CourseMeta;
+  canonicalUrl?: string;
+}): Promise<CourseApiResult> {
   const nodes = await readCourseNodes(srcDir, collections);
   const graph = resolveGraph(nodes);
 

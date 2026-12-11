@@ -71,7 +71,7 @@ export async function getCourseStaticPaths<C extends CollectionKey>(
 
 /** The minimal entry shape `getRelatedEntries` reads and returns — a
  *  structural subset of Astro's `CollectionEntry`. */
-export interface GraphEntry {
+interface GraphEntry {
   collection: string;
   id: string;
   data: {

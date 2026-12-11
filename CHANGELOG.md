@@ -4,6 +4,12 @@ All notable changes to the `astro-course-university` package.
 
 ## Unreleased
 
+The root entry point no longer exports `writeCourseApi`, `resolveGraph`,
+`symmetriseRelated`, `generateIndexJson`, `generateNodeJson`,
+`toCourseCollections`, or the types `CourseGraphOptions` and `CourseApiResult`;
+`GraphEntry` is no longer exported from `astro-course-university/content`. None
+is needed to use `courseGraph()`. Breaking for a consumer that imported them.
+
 `published`, `unlisted` and `draft` are real booleans in `courseNodeSchema` and
 the `people` schema, matching the strict checks the graph reader makes. A quoted
 value such as `published: "false"` used to parse as `true` and now fails
