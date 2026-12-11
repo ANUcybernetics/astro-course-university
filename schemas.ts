@@ -2,7 +2,7 @@ import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 import type { CourseCollectionsSpec } from "./collections.js";
-import { courseSlug } from "./course-content.js";
+import { AGENT_FILES, courseSlug } from "./course-content.js";
 import { courseNodeSchema } from "./node-schema.js";
 
 export type { CourseCollectionSpec, CourseCollectionsSpec } from "./collections.js";
@@ -19,7 +19,7 @@ export interface DefineCourseCollectionOptions {
 
 function loader(base: string, pattern = "**/*.{md,mdx}", generateId?: (entry: string) => string) {
   return glob({
-    pattern,
+    pattern: [pattern, ...AGENT_FILES.map((name) => `!**/${name}`)],
     base,
     ...(generateId && { generateId: ({ entry }) => generateId(entry) }),
   });

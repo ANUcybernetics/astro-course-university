@@ -225,7 +225,7 @@ describe("defineCourseCollections", () => {
     expect(Object.keys(collections)).toEqual(["topics", "labs"]);
     expect(collections.topics.loader).toMatchObject({
       base: "src/content/topics",
-      pattern: "**/*.{md,mdx}",
+      pattern: ["**/*.{md,mdx}", "!**/CLAUDE.md", "!**/AGENTS.md"],
     });
     const parsed = collections.topics.schema.parse({ title: "Variables", extra: 1 });
     expect(parsed).toMatchObject({ title: "Variables", published: true, extra: 1 });
@@ -246,7 +246,10 @@ describe("defineCourseCollections", () => {
     expect(collections.labs.schema.parse({ title: "Lab 1", week: 1, extra: 1 })).not.toHaveProperty(
       "extra",
     );
-    expect(collections.notes.loader).toMatchObject({ base: "src/notes", pattern: "**/*.note.md" });
+    expect(collections.notes.loader).toMatchObject({
+      base: "src/notes",
+      pattern: ["**/*.note.md", "!**/CLAUDE.md", "!**/AGENTS.md"],
+    });
   });
 
   fsTest("loader ids match the graph slugs, for a suffix and a nested file", async ({ tmpDir }) => {

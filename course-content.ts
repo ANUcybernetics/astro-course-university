@@ -57,16 +57,20 @@ async function collectMarkdownFiles(dir: string): Promise<string[]> {
   return results;
 }
 
+/** Agent instruction files, never content: collections and the graph skip them. */
+export const AGENT_FILES = ["CLAUDE.md", "AGENTS.md"];
+
 /**
  * The slug a content file has in the graph, and the id its Astro collection
  * entry must have (`defineCourseCollections` passes this to the glob loader's
  * `generateId`): the file's basename without `suffix`, or without its
  * `.md`/`.mdx` extension when there is no suffix. Directories play no part and
- * case is kept. `undefined` when the file doesn't match `suffix` or nothing
- * is left of the name.
+ * case is kept. `undefined` when the file doesn't match `suffix`, is an agent
+ * instruction file (`CLAUDE.md`, `AGENTS.md`), or nothing is left of the name.
  */
 export function courseSlug(path: string, suffix?: string): string | undefined {
   const filename = basename(path);
+  if (AGENT_FILES.includes(filename)) return undefined;
   let slug: string;
   if (suffix) {
     if (!filename.endsWith(suffix)) return undefined;

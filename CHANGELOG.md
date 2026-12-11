@@ -12,6 +12,10 @@ A consumer's own `generateId` workaround can go. Entries in subdirectories lose
 their directory prefix and case folding; two files with one basename in
 different directories collide.
 
+`defineCourseCollections`, `definePeopleCollection` and the graph reader skip
+`CLAUDE.md` and `AGENTS.md` anywhere under a content directory, so a harness
+file there is not read as content.
+
 ## 0.4.0 — 2026-10-30
 
 `parseEmbedRefs` and embed-derived edges are gone: `{/* embed: <ref> */}`

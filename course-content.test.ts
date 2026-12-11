@@ -34,6 +34,19 @@ const DEFAULT_COLLECTIONS: CourseCollection[] = [
 ];
 
 describe("readCourseNodes", () => {
+  fsTest("skips CLAUDE.md and AGENTS.md", async ({ tmpDir }) => {
+    await writeMockCourse(tmpDir, [
+      { collection: "topics", slug: "real", frontmatter: "title: R" },
+    ]);
+    const dir = join(tmpDir, "content", "topics");
+    await mkdir(join(dir, "nested"), { recursive: true });
+    for (const file of ["CLAUDE.md", "AGENTS.md", "nested/CLAUDE.md"]) {
+      await writeFile(join(dir, file), "---\ntitle: Harness\n---\n");
+    }
+    const nodes = await readCourseNodes(tmpDir, DEFAULT_COLLECTIONS);
+    expect(nodes.map((n) => n.id)).toEqual(["topics/real"]);
+  });
+
   fsTest("orders nodes by collection, then numeric slug", async ({ tmpDir }) => {
     await writeMockCourse(tmpDir, [
       { collection: "labs", slug: "week-10", frontmatter: "title: Ten" },
