@@ -2,7 +2,7 @@
 
 All notable changes to the `astro-course-university` package.
 
-## 0.5.1
+## 0.6.0 — 2026-12-11
 
 A spec's `schema` callback receives Astro's schema context as its second
 argument, so a graph collection can have an `image()` field:
