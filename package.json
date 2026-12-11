@@ -55,18 +55,18 @@
   },
   "devDependencies": {
     "@e18e/eslint-plugin": "^0.8.1",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "astro": "^7.4.13",
     "eslint-plugin-no-only-tests": "^3.4.0",
     "eslint-plugin-perfectionist": "^5.14.0",
     "eslint-plugin-unused-imports": "^4.4.1",
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2007",
-    "stylelint": "^18.0.0",
-    "stylelint-config-standard": "^41.0.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard": "^41.1.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "astro": "^7.0.0"

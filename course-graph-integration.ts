@@ -89,7 +89,7 @@ export default function courseGraph(options: CourseGraphOptions): AstroIntegrati
   }
   if (timezone) {
     try {
-      void new Intl.DateTimeFormat("en", { timeZone: timezone });
+      Intl.DateTimeFormat("en", { timeZone: timezone });
     } catch {
       throw new Error(
         `courseGraph: invalid timezone "${timezone}" — use an IANA zone name like "Australia/Canberra"`,
@@ -97,9 +97,7 @@ export default function courseGraph(options: CourseGraphOptions): AstroIntegrati
     }
   }
   if (options.canonicalUrl) {
-    try {
-      void new URL(options.canonicalUrl);
-    } catch {
+    if (!URL.canParse(options.canonicalUrl)) {
       throw new Error(`courseGraph: invalid canonicalUrl "${options.canonicalUrl}"`);
     }
   }
