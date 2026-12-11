@@ -237,7 +237,7 @@ describe("defineCourseCollections", () => {
       base: "src/content/topics",
       pattern: ["**/*.{md,mdx}", "!**/CLAUDE.md", "!**/AGENTS.md"],
     });
-    const parsed = collections.topics.schema.parse({ title: "Variables", extra: 1 });
+    const parsed = resolveSchema(collections.topics).parse({ title: "Variables", extra: 1 });
     expect(parsed).toMatchObject({ title: "Variables", published: true, extra: 1 });
   });
 
@@ -250,12 +250,11 @@ describe("defineCourseCollections", () => {
       },
       { passthrough: false },
     );
-    expect(collections.labs.schema.parse({ title: "Lab 1", week: 2 })).toMatchObject({ week: 2 });
-    expect(() => collections.labs.schema.parse({ title: "Lab 1" })).toThrow();
+    const labs = resolveSchema(collections.labs);
+    expect(labs.parse({ title: "Lab 1", week: 2 })).toMatchObject({ week: 2 });
+    expect(() => labs.parse({ title: "Lab 1" })).toThrow();
     // passthrough: false strips unknown keys (zod's default) rather than rejecting them
-    expect(collections.labs.schema.parse({ title: "Lab 1", week: 1, extra: 1 })).not.toHaveProperty(
-      "extra",
-    );
+    expect(labs.parse({ title: "Lab 1", week: 1, extra: 1 })).not.toHaveProperty("extra");
     expect(collections.notes.loader).toMatchObject({
       base: "src/notes",
       pattern: ["**/*.note.md", "!**/CLAUDE.md", "!**/AGENTS.md"],
@@ -277,6 +276,22 @@ describe("defineCourseCollections", () => {
     const slugs = (await readCourseNodes(tmpDir, toCourseCollections(spec))).map((n) => n.slug);
     expect(slugs.toSorted()).toEqual(["Week-2", "week-1"]);
     expect(files.map((entry) => generateId({ entry })).toSorted()).toEqual(slugs.toSorted());
+  });
+
+  test("passes Astro's schema context to a spec's schema extension", async () => {
+    const { defineCourseCollections } = await import("./schemas.js");
+    const collections = defineCourseCollections({
+      assessments: { schema: (node, { image }) => node.extend({ heroImage: image() }) },
+    });
+    const image = vi.fn(() => z.object({ src: z.string() }));
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a stand-in for Astro's image function
+    const ctx = { image } as unknown as SchemaContext;
+    const schema = resolveSchema(collections.assessments, ctx);
+    expect(image).toHaveBeenCalledOnce();
+    expect(schema.parse({ title: "A1", heroImage: { src: "/a.avif" } })).toMatchObject({
+      heroImage: { src: "/a.avif" },
+    });
+    expect(() => schema.parse({ title: "A1" })).toThrow();
   });
 
   test("skips graph-only keys", async () => {

@@ -1,4 +1,5 @@
 import { defineCollection } from "astro:content";
+import type { SchemaContext } from "astro/content/config";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 import type { CourseCollectionsSpec } from "./collections.js";
@@ -75,7 +76,7 @@ type SpecSchema<C> = C extends { schema: (...args: never[]) => infer S }
  */
 export interface CourseCollectionConfig<S> {
   loader: ReturnType<typeof glob>;
-  schema: S;
+  schema: (context: SchemaContext) => S;
 }
 
 type CourseCollectionsOf<T extends CourseCollectionsSpec> = {
@@ -117,8 +118,9 @@ export interface DefineCourseCollectionsOptions {
  *
  * Each key becomes a collection over `src/<dir>` (default `content/<key>`)
  * matching `suffix` (default `.md`/`.mdx`), with `courseNodeSchema` or the
- * spec's extension of it. `collection: false` keys are graph-only and are
- * skipped here.
+ * spec's extension of it (which also receives Astro's schema context, for
+ * `image()` fields). `collection: false` keys are graph-only and are skipped
+ * here.
  */
 export function defineCourseCollections<T extends CourseCollectionsSpec>(
   spec: T,
@@ -130,7 +132,6 @@ export function defineCourseCollections<T extends CourseCollectionsSpec>(
     if (entry.collection === false) continue;
     const base = `src/${entry.dir ?? `content/${key}`}`;
     const pattern = entry.suffix ? `**/*${entry.suffix}` : undefined;
-    const schema = entry.schema ? entry.schema(courseNodeSchema) : courseNodeSchema;
     collections[key] = defineCollection({
       loader: loader(
         base,
@@ -138,7 +139,12 @@ export function defineCourseCollections<T extends CourseCollectionsSpec>(
         // The graph's slug, so `getRelatedEntries` finds `collection/id`.
         (file) => courseSlug(file, entry.suffix) ?? file,
       ),
-      schema: maybePassthrough(schema, passthrough),
+      // A function, so Astro hands over its context (`image()`) to the spec.
+      schema: (context: SchemaContext) =>
+        maybePassthrough(
+          entry.schema ? entry.schema(courseNodeSchema, context) : courseNodeSchema,
+          passthrough,
+        ),
     });
   }
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- keys are only known at runtime; a mapped type over generic T cannot be built from a Record

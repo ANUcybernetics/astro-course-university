@@ -1,3 +1,4 @@
+import type { SchemaContext } from "astro/content/config";
 import type { z } from "astro/zod";
 import type { CourseCollection } from "./course-content.js";
 import type { courseNodeSchema } from "./node-schema.js";
@@ -20,9 +21,10 @@ export interface CourseCollectionSpec<
   /**
    * Extend the shared node schema with the collection's own fields, e.g.
    * `(node) => node.extend({ week: z.number().int() })`. Omit for the bare
-   * node shape.
+   * node shape. The second argument is Astro's schema context, so a field can
+   * be an image: `(node, { image }) => node.extend({ hero: image() })`.
    */
-  schema?: (node: typeof courseNodeSchema) => S;
+  schema?: (node: typeof courseNodeSchema, context: SchemaContext) => S;
   /**
    * Set to `false` for a key that joins the graph but is not an Astro
    * collection — astromotion decks under `src/decks/`, or a collection the

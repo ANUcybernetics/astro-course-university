@@ -2,6 +2,16 @@
 
 All notable changes to the `astro-course-university` package.
 
+## 0.5.1
+
+A spec's `schema` callback receives Astro's schema context as its second
+argument, so a graph collection can have an `image()` field:
+`(node, { image }) => node.extend({ heroImage: image() })`. Callbacks that take
+only `node` work unchanged. `defineCourseCollections` now returns each
+collection's `schema` as a function of that context (Astro accepts either form),
+so code that called `.schema.parse()` on the result directly must call the
+function first.
+
 ## 0.5.0 — 2026-12-11
 
 The root entry point no longer exports `writeCourseApi`, `resolveGraph`,
