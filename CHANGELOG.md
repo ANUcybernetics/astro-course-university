@@ -2,6 +2,16 @@
 
 All notable changes to the `astro-course-university` package.
 
+## Unreleased
+
+`defineCourseCollections` gives each entry the same id the graph gives its
+slug: the file's basename without the suffix or extension, case kept,
+directories ignored. `week-1.deck.mdx` is `week-1` in both (Astro's default id
+was `week-1deck`), so `getRelatedEntries` and `RelatedContent` match graph refs.
+A consumer's own `generateId` workaround can go. Entries in subdirectories lose
+their directory prefix and case folding; two files with one basename in
+different directories collide.
+
 ## 0.4.0 — 2026-10-30
 
 `parseEmbedRefs` and embed-derived edges are gone: `{/* embed: <ref> */}`

@@ -2,6 +2,7 @@ import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 import type { CourseCollectionsSpec } from "./collections.js";
+import { courseSlug } from "./course-content.js";
 import { courseNodeSchema } from "./node-schema.js";
 
 export type { CourseCollectionSpec, CourseCollectionsSpec } from "./collections.js";
@@ -16,8 +17,12 @@ export interface DefineCourseCollectionOptions {
   passthrough?: boolean;
 }
 
-function loader(base: string, pattern = "**/*.{md,mdx}") {
-  return glob({ pattern, base });
+function loader(base: string, pattern = "**/*.{md,mdx}", generateId?: (entry: string) => string) {
+  return glob({
+    pattern,
+    base,
+    ...(generateId && { generateId: ({ entry }) => generateId(entry) }),
+  });
 }
 
 function maybePassthrough<S extends z.ZodRawShape>(schema: z.ZodObject<S>, passthrough: boolean) {
@@ -127,7 +132,12 @@ export function defineCourseCollections<T extends CourseCollectionsSpec>(
     const pattern = entry.suffix ? `**/*${entry.suffix}` : undefined;
     const schema = entry.schema ? entry.schema(courseNodeSchema) : courseNodeSchema;
     collections[key] = defineCollection({
-      loader: loader(base, pattern),
+      loader: loader(
+        base,
+        pattern,
+        // The graph's slug, so `getRelatedEntries` finds `collection/id`.
+        (file) => courseSlug(file, entry.suffix) ?? file,
+      ),
       schema: maybePassthrough(schema, passthrough),
     });
   }

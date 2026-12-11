@@ -57,6 +57,26 @@ async function collectMarkdownFiles(dir: string): Promise<string[]> {
   return results;
 }
 
+/**
+ * The slug a content file has in the graph, and the id its Astro collection
+ * entry must have (`defineCourseCollections` passes this to the glob loader's
+ * `generateId`): the file's basename without `suffix`, or without its
+ * `.md`/`.mdx` extension when there is no suffix. Directories play no part and
+ * case is kept. `undefined` when the file doesn't match `suffix` or nothing
+ * is left of the name.
+ */
+export function courseSlug(path: string, suffix?: string): string | undefined {
+  const filename = basename(path);
+  let slug: string;
+  if (suffix) {
+    if (!filename.endsWith(suffix)) return undefined;
+    slug = filename.slice(0, -suffix.length);
+  } else {
+    slug = basename(filename, extname(filename));
+  }
+  return slug || undefined;
+}
+
 function toStringArray(val: unknown): string[] {
   if (Array.isArray(val)) return val.map(String);
   if (typeof val === "string" && val) return [val];
@@ -101,14 +121,7 @@ export async function readCourseNodes(
     const files = await collectMarkdownFiles(collectionDir);
 
     for (const filePath of files) {
-      const filename = basename(filePath);
-      let slug: string;
-      if (collection.suffix) {
-        if (!filename.endsWith(collection.suffix)) continue;
-        slug = filename.slice(0, -collection.suffix.length);
-      } else {
-        slug = basename(filename, extname(filename));
-      }
+      const slug = courseSlug(filePath, collection.suffix);
       if (!slug) continue;
 
       const source = await readFile(filePath, "utf-8");

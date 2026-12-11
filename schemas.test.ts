@@ -1,5 +1,10 @@
 import { describe, expect, test, vi } from "vitest";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { z } from "astro/zod";
+import { toCourseCollections } from "./collections.js";
+import { readCourseNodes } from "./course-content.js";
+import { fsTest } from "./test-utils.js";
 
 vi.mock("astro:content", () => ({
   defineCollection: (config: unknown) => config,
@@ -28,6 +33,19 @@ function resolveSchema(
   const resolved = isSchemaFactory(s) ? s(ctx) : s;
   if (!(resolved instanceof z.ZodType)) throw new Error("collection schema is not a zod schema");
   return resolved.pipe(z.record(z.string(), z.unknown()));
+}
+
+// The `astro/loaders` mock above makes a loader the options it was built from.
+function mockedGlobOptions(loader: unknown): {
+  generateId: (options: { entry: string }) => string;
+} {
+  if (typeof loader === "object" && loader !== null && "generateId" in loader) {
+    const { generateId } = loader;
+    if (typeof generateId === "function") {
+      return { generateId: (options) => String(generateId(options)) };
+    }
+  }
+  throw new Error("loader has no generateId");
 }
 
 describe("courseNodeSchema", () => {
@@ -205,7 +223,7 @@ describe("defineCourseCollections", () => {
     const { defineCourseCollections } = await import("./schemas.js");
     const collections = defineCourseCollections({ topics: {}, labs: {} });
     expect(Object.keys(collections)).toEqual(["topics", "labs"]);
-    expect(collections.topics.loader).toEqual({
+    expect(collections.topics.loader).toMatchObject({
       base: "src/content/topics",
       pattern: "**/*.{md,mdx}",
     });
@@ -228,7 +246,24 @@ describe("defineCourseCollections", () => {
     expect(collections.labs.schema.parse({ title: "Lab 1", week: 1, extra: 1 })).not.toHaveProperty(
       "extra",
     );
-    expect(collections.notes.loader).toEqual({ base: "src/notes", pattern: "**/*.note.md" });
+    expect(collections.notes.loader).toMatchObject({ base: "src/notes", pattern: "**/*.note.md" });
+  });
+
+  fsTest("loader ids match the graph slugs, for a suffix and a nested file", async ({ tmpDir }) => {
+    const { defineCourseCollections } = await import("./schemas.js");
+    const spec = { decks: { dir: "decks", suffix: ".deck.mdx" } };
+    const { decks } = defineCourseCollections(spec);
+    const { generateId } = mockedGlobOptions(decks.loader);
+
+    const files = ["week-1.deck.mdx", "intro/Week-2.deck.mdx"];
+    await mkdir(join(tmpDir, "decks", "intro"), { recursive: true });
+    for (const file of files) {
+      await writeFile(join(tmpDir, "decks", file), "---\ntitle: A deck\n---\n");
+    }
+
+    const slugs = (await readCourseNodes(tmpDir, toCourseCollections(spec))).map((n) => n.slug);
+    expect(slugs.toSorted()).toEqual(["Week-2", "week-1"]);
+    expect(files.map((entry) => generateId({ entry })).toSorted()).toEqual(slugs.toSorted());
   });
 
   test("skips graph-only keys", async () => {
