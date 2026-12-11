@@ -64,7 +64,7 @@ export const courseNodeSchema = z.object({
   related: z.array(z.string()).default([]),
   links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
   spec: z.array(z.string()).default([]),
-  published: z.coerce.boolean().default(true),
-  unlisted: z.coerce.boolean().default(false),
-  draft: z.coerce.boolean().default(false),
+  published: z.boolean().default(true),
+  unlisted: z.boolean().default(false),
+  draft: z.boolean().default(false),
 });

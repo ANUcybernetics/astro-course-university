@@ -4,6 +4,11 @@ All notable changes to the `astro-course-university` package.
 
 ## Unreleased
 
+`published`, `unlisted` and `draft` are real booleans in `courseNodeSchema` and
+the `people` schema, matching the strict checks the graph reader makes. A quoted
+value such as `published: "false"` used to parse as `true` and now fails
+validation. Breaking for content that quotes them.
+
 `defineCourseCollections` gives each entry the same id the graph gives its
 slug: the file's basename without the suffix or extension, case kept,
 directories ignored. `week-1.deck.mdx` is `week-1` in both (Astro's default id

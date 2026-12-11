@@ -120,6 +120,12 @@ describe("courseNodeSchema", () => {
     expect(() => courseNodeSchema.parse({ title: 42 })).toThrow();
   });
 
+  test("rejects quoted booleans for published, unlisted and draft", () => {
+    for (const key of ["published", "unlisted", "draft"]) {
+      expect(courseNodeSchema.safeParse({ title: "x", [key]: "false" }).success).toBe(false);
+    }
+  });
+
   test("respects explicit published: false", () => {
     const parsed = courseNodeSchema.parse({ title: "x", published: false });
     expect(parsed.published).toBe(false);
@@ -204,6 +210,10 @@ describe("definePeopleCollection", () => {
   test("published defaults to true", () => {
     const parsed = schema.parse({ title: "x" });
     expect(parsed.published).toBe(true);
+  });
+
+  test("rejects a quoted published", () => {
+    expect(schema.safeParse({ title: "x", published: "false" }).success).toBe(false);
   });
 
   test("published: false is respected", () => {

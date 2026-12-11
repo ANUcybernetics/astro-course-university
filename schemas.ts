@@ -52,7 +52,7 @@ export function definePeopleCollection(options: DefineCourseCollectionOptions = 
           email: z.email().nullish(),
           url: z.url().nullish(),
           photo: image().nullish(),
-          published: z.coerce.boolean().default(true),
+          published: z.boolean().default(true),
         }),
         passthrough,
       ),
