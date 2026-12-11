@@ -111,12 +111,12 @@ and `courseGraph({ collections: courseCollections, … })` in `astro.config.ts`
 takes the same object, so the collection keys, directories and suffixes are
 declared once. `defineCourseCollections` builds each collection over `src/<dir>`
 (default `content/<key>`) with `courseNodeSchema` or the spec's extension of it,
-`passthrough` on unless told otherwise. The extension's second argument is Astro's schema
-context, so a collection with an image field is
-`schema: (node, { image }) => node.extend({ heroImage: image() })`. A collection that doesn't fit the
-pattern is still a plain `defineCollection` over `courseNodeSchema` next to the
-spread, and `courseGraph` still accepts the explicit `[{ key, dir?, suffix? }]`
-list.
+`passthrough` on unless told otherwise. The extension's second argument is
+Astro's schema context, so a collection with an image field is
+`schema: (node, { image }) => node.extend({ heroImage: image() })`. A collection
+that doesn't fit the pattern is still a plain `defineCollection` over
+`courseNodeSchema` next to the spread, and `courseGraph` still accepts the
+explicit `[{ key, dir?, suffix? }]` list.
 
 At build time, `courseGraph()` walks the configured directories, validates the
 graph, and emits a static JSON API at `/api/index.json` +
