@@ -33,28 +33,17 @@ export interface CourseCollection {
   suffix?: string;
 }
 
+/** Every `.md`/`.mdx` file under `dir`; none if the directory doesn't exist. */
 async function collectMarkdownFiles(dir: string): Promise<string[]> {
-  const results: string[] = [];
-
-  async function walk(current: string): Promise<void> {
-    let entries;
-    try {
-      entries = await readdir(current, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const entry of entries) {
-      const fullPath = join(current, entry.name);
-      if (entry.isDirectory()) {
-        await walk(fullPath);
-      } else if (/\.(md|mdx)$/.test(entry.name)) {
-        results.push(fullPath);
-      }
-    }
+  try {
+    const entries = await readdir(dir, { recursive: true, withFileTypes: true });
+    return entries
+      .filter((e) => e.isFile() && /\.(md|mdx)$/.test(e.name))
+      .map((e) => join(e.parentPath, e.name));
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return [];
+    throw error;
   }
-
-  await walk(dir);
-  return results;
 }
 
 /** Agent instruction files, never content: collections and the graph skip them. */
