@@ -2,7 +2,7 @@
 
 All notable changes to the `astro-course-university` package.
 
-## Unreleased
+## 0.5.0 — 2026-12-11
 
 The root entry point no longer exports `writeCourseApi`, `resolveGraph`,
 `symmetriseRelated`, `generateIndexJson`, `generateNodeJson`,
