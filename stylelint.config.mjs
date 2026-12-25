@@ -11,4 +11,17 @@ export default {
     "custom-property-pattern": null,
     // --- repo-specific deltas below ---
   },
+  overrides: [
+    // Scoped <style> blocks in components, via postcss-html. :global() is not a
+    // pseudo-class stylelint knows, and oxfmt owns the blank lines here.
+    {
+      files: ["**/*.astro"],
+      customSyntax: "postcss-html",
+      rules: {
+        "selector-pseudo-class-no-unknown": [true, { ignorePseudoClasses: ["global"] }],
+        "rule-empty-line-before": null,
+        "at-rule-empty-line-before": null,
+      },
+    },
+  ],
 };
