@@ -26,14 +26,14 @@ Requires `astro ^7.0.0` as a peer dependency. To upgrade, change the tag and run
 
 ## Pairing with a theme
 
-This package renders only two small components. A course site pairs it with a
-theme for layouts and styling, typically
+This package renders only small components. A course site pairs it with a theme
+for layouts and styling, typically
 [astro-theme-university](https://github.com/ANUcybernetics/astro-theme-university)
 (whose docs have a
 [course sites guide](https://anucybernetics.github.io/astro-theme-university/docs/guides/brand-packages/#course-sites))
 plus an institution's brand package, and with
 [astromotion](https://github.com/ANUcybernetics/astromotion) for lecture slide
-decks. The three integrations sit side by side in `astro.config.ts`; the minimal
+decks. The integrations sit side by side in `astro.config.ts`; the minimal
 config below shows this package's part.
 
 ## Minimal consumer config
