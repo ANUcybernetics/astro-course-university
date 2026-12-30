@@ -11,11 +11,13 @@ colours, legal or acknowledgement text, and no institution-specific defaults.
 Examples use invented institutions and course codes. Brand assets belong in a
 consumer's own brand layer.
 
-`README.md` is the API reference: entry points, `courseGraph()` options
-(`collections`, `timezone`, `course`, `canonicalUrl`), refs and specs. Point at
-it rather than restating it here, and update it whenever the public surface
-changes. Per-symbol contracts --- including the `published`/`unlisted`/`draft`
-axes and `spec` --- live in the JSDoc on `schemas.ts` and `course-graph.ts`.
+`docs/` is the API reference: `docs/entry-points.md` (entry points and
+collection specs) and `docs/content-graph.md` (refs, specs, and the JSON API
+with `timezone`, `course` and `canonicalUrl`). `README.md` has setup and a
+minimal config. Point at them rather than restating them here, and update them
+whenever the public surface changes. Per-symbol contracts --- including the
+`published`/`unlisted`/`draft` axes and `spec` --- live in the JSDoc on
+`schemas.ts` and `course-graph.ts`.
 
 Sources sit flat at the repo root, with `.astro` components in `components/`.
 The `exports` map in `package.json` is the list of public entry points; a new
